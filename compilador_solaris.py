@@ -873,9 +873,12 @@ class CompiladorInterfaz(ctk.CTk):
         fuente = tkfont.Font(font=FUENTE_TABLA)
         fuenteEnc = tkfont.Font(font=FUENTE_TABLA_ENC)
         for numCol, columna in enumerate(tabla["columns"]):
-            ancho = fuenteEnc.measure(columna) + 20
+            # la fuente es monoespaciada, con medir el texto mas largo basta
+            masLargo = ""
             for valor in listas[numCol]:
-                ancho = max(ancho, fuente.measure(str(valor)) + 20)
+                if len(str(valor)) > len(masLargo):
+                    masLargo = str(valor)
+            ancho = max(fuenteEnc.measure(columna), fuente.measure(masLargo)) + 20
             tabla.column(columna, width=ancho, minwidth=ancho)
         tabla.xview_moveto(0)
  
@@ -1253,8 +1256,16 @@ class CompiladorInterfaz(ctk.CTk):
             self.establecerEstado("error sintáctico", "#C81E1E")
             return
 
-        # GUardar el recorrido completo
-        self.recorridoSintactico = salida
+        # GUardar el recorrido, si es muy largo se recorta pq la caja de texto se traba
+        lineasRecorrido = salida.splitlines()
+        if len(lineasRecorrido) > 6000:
+            omitidas = len(lineasRecorrido) - 5000
+            lineasRecorrido = (lineasRecorrido[:4000]
+                               + ["", f"... ({omitidas} pasos que no se muestran) ...", ""]
+                               + lineasRecorrido[-1000:])
+            self.recorridoSintactico = "\n".join(lineasRecorrido)
+        else:
+            self.recorridoSintactico = salida
         PALABRAS_ERROR = ("error", "no reconocido", "inválido", "desconocido", "carácter inválido", "rechaz", "inesperado")
         # Solo mostrasr los errores del recorrido
         errores = [

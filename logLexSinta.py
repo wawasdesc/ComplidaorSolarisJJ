@@ -989,7 +989,7 @@ class Semantico: # nO LO MUEVAS DE ARCHIVO, NECESITO LAS TABLAS DE ARRIBA
             return  # Revisar que si mostar con .00 si es enteri
         self.errSeman.append("tipos no compatibles: " + nomV + " es " + tipoDest + " y se le quiso poner " + tipoVal + ", linea " + str(self.linAct))
 
-    # Arb9o
+    # ---------------- arboles ----------------
 
     def arbolSeman(self):
         self.arboles = []
@@ -1814,9 +1814,9 @@ class Optimizacion: # Optimizacion, se hace sobre las asignaciones del programa 
                         self.guardaCambio(n, "Propagacion de copias", antes)
                         n = n + 1
                         continue
+                    cambio = 0
                     if self.esArit(der) == 1:
                         antes = self.textoSent(n)
-                        cambio = 0
                         i = 0
                         while i < len(der): # solo operandos, van en par
                             if der[i] in self.copias:
@@ -1828,7 +1828,8 @@ class Optimizacion: # Optimizacion, se hace sobre las asignaciones del programa 
                             self.ponDer(n, der)
                             self.guardaCambio(n, "Propagacion de copias", antes)
                     self.quitaCopia(nomV)
-                    if self.esArit(der) == 1 and len(der) == 1 and der[0] != nomV and self.esNumero(der[0]) == 0:
+                    # si la copia se acaba de cambiar en esta vuelta (d = c -> d = a) se propaga hasta la otra
+                    if self.esArit(der) == 1 and len(der) == 1 and der[0] != nomV and self.esNumero(der[0]) == 0 and cambio == 0:
                         self.copias[nomV] = der[0]
                         self.deDonde[nomV] = n
             n = n + 1
