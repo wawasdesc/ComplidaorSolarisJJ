@@ -270,6 +270,12 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
             if self.tiTok[c]=='Identificador':
                 self.var.append(self.tok[c])
             c+=1
+    def verA(self):
+         # solo es para que nos etrabe
+        if len(self.a) > 12:
+            return ["..."] + self.a[len(self.a)-12:]
+        return self.a
+
     def cvar(self):
         #hech dormid revosala
         if self.ind + 1 >= self.long:
@@ -371,10 +377,10 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
         self.ind=0
         self.a=['ε'] # Nota para mi, no entendi el significado pero es lo de el centro cad
         self.b=['prinFin','#'] # Aqui creo q va la graamatica 
-        print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+        print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
         self.a=[]
         self.long=len(self.tokComp)
-        #print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+        #print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
         self.visto = set() # estados (ind, pila b) q ya se probaron
         while self.edcad==0:
             # si ya estuve en este mismo punto con la misma pila es q ese camino no jalo,
@@ -397,7 +403,7 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                         break
                     c = c + 1
                 print(" decVar directo a produccion ", numGr)
-                print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                 continue  
             #intento de meter var y numero
             if self.ed=='n' and self.b[0]=='nomVar':
@@ -413,7 +419,7 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                     self.b.pop(0)
                     self.a.append('nomVar'+str(self.encontrado+1))
                     self.ind=self.ind+1
-                    print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                    print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                 else: # Cambios de Juan
                     self.ed='r'
                     
@@ -422,7 +428,7 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                         self.esperados = []
                     if self.ind == self.indEror:
                         self.esperados.append('VARIABLE')
-                    print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                    print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                 continue
             elif self.ed=='n' and self.b[0]=='numero':
                 self.encontrado=-1
@@ -438,7 +444,7 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                     self.a.append('numero'+str(self.encontrado+1))
                     self.ind=self.ind+1
                     print(" numero reconocido ")
-                    print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                    print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                 else:#Aqui tambien (yo cambie)
                     self.ed='r'
                     if self.ind > self.indEror:   
@@ -446,7 +452,7 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                         self.esperados = []
                     if self.ind == self.indEror:
                         self.esperados.append('NUMERO')
-                    print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                    print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                 
                 continue    
             # Aqui analisis de rrgal uno ( debo agg lo de var y numeros de lexico)
@@ -463,21 +469,21 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                             break
                     c+=1
                 print(" Regla 1 usada ")
-                print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
             # Este es el de regla dos ( debo agg lo de var y numeros de lexico)
             elif self.ed=='n' and self.ind<self.long and self.tokComp[self.ind]==self.b[0]: 
                 self.a.append(self.b[0])
                 self.b.pop(0)
                 self.ind=self.ind+1
                 print(" Regla 2 usada ")
-                print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
             # Aqi regla tres (sepa si este bien, ya me esrese help)
             elif self.ed=='n' and self.ind==self.long and self.b[0]=='#':
                 self.ed='t'
                 self.ind=self.ind+1
                 self.edcad=1
                 print(" Regla 3 usada ")
-                print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                 print(" CADENA ACEPTADA ")
             elif self.ed=='n' and self.ind==self.long:
                 # se acabaron los tokens, guardo lo q faltaba
@@ -487,7 +493,7 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                     self.esperados = []
                 if self.ind == self.indEror:
                     self.esperados.append(self.b[0])
-                print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
             # Regla 4 puse exactmente lo contrario a la dps
             elif self.ed=='n' and self.ind<self.long and self.tokComp[self.ind]!=self.b[0]:
                 self.ed='r'
@@ -498,7 +504,7 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                 if self.ind == self.indEror:
                     self.esperados.append(self.b[0])
                 print(" Regla 4 usada ")
-                print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
 
             # Regla 5 est puede qu nos de erorr
             elif self.ed=='r':
@@ -518,13 +524,13 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                     self.b.insert(0,self.nomReg)
                     self.ind=self.ind-1
                     print(" Regla 5 usada ")
-                    print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                    print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                 elif self.nomReg=='nomVar' or self.nomReg=='numero':
                     self.a.pop(len(self.a)-1)
                     self.b.insert(0,self.nomReg)
                     self.ind=self.ind-1
                     #print(" Retroceso nomVar/numero ") habilitar pra pruebas en cosola
-                    print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                    print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                 # Reglas 6
                 elif self.nomReg in self.nt:
                     self.numReg=int(self.numReg)
@@ -552,13 +558,13 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                         self.a.append(self.nomReg+str(self.numReg+1))
                         self.ed='n'
                         print(" Regla 6a usada ")
-                        print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                        print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                     # Regla 6b
                     elif self.ind==0 and self.nomReg=='prinFin':
                         self.ed='e'
                         self.edcad=1
                         print(" Regla 6b usada ")
-                        print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                        print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
                         print(" Cadena rechazada ")
                         
                         if self.indEror < self.long:
@@ -677,7 +683,7 @@ class Sinta: # Ahora si asui comienxa el sintactico esq ocupo de arriba
                             c=c+1
                         self.b.insert(0,self.nomReg)
                         print(" Regla 6c usada ")
-                        print(self.ed,",",self.ind+1,",",self.a,",",self.b)
+                        print(self.ed,",",self.ind+1,",",self.verA(),",",self.b)
 
 class Semantico: # nO LO MUEVAS DE ARCHIVO, NECESITO LAS TABLAS DE ARRIBA
     def __init__(self,sinLex):
@@ -989,7 +995,7 @@ class Semantico: # nO LO MUEVAS DE ARCHIVO, NECESITO LAS TABLAS DE ARRIBA
             return  # Revisar que si mostar con .00 si es enteri
         self.errSeman.append("tipos no compatibles: " + nomV + " es " + tipoDest + " y se le quiso poner " + tipoVal + ", linea " + str(self.linAct))
 
-    # ---------------- arboles ----------------
+    # aroboles
 
     def arbolSeman(self):
         self.arboles = []
@@ -1545,8 +1551,8 @@ class Optimizacion: # Optimizacion, se hace sobre las asignaciones del programa 
         self.linComp = sinLex.linComp
         self.varTipo = sinLex.varTipo
         self.tipoVar = sinLex.tipoVar
-        self.vueltas = 1000 # la 2da vuelta es x si una optimizacion deja algo pa otra
-        self.maxPotencia = 100 # x * 6 ya son muchas sumas, ya no conviene
+        self.vueltas = 1000 # 
+        self.maxPotencia = 100 # 
         self.sentLin=[]
         self.sentTok=[]
         self.sentBorrada=[]
@@ -1829,7 +1835,7 @@ class Optimizacion: # Optimizacion, se hace sobre las asignaciones del programa 
                             self.guardaCambio(n, "Propagacion de copias", antes)
                     self.quitaCopia(nomV)
                     # si la copia se acaba de cambiar en esta vuelta (d = c -> d = a) se propaga hasta la otra
-                    if self.esArit(der) == 1 and len(der) == 1 and der[0] != nomV and self.esNumero(der[0]) == 0 and cambio == 0:
+                    if self.esArit(der) == 1 and len(der) == 1 and der[0] != nomV and self.esNumero(der[0]) == 0 and cambio == 0 and self.tipoDe(der[0]) == self.tipoDe(nomV):
                         self.copias[nomV] = der[0]
                         self.deDonde[nomV] = n
             n = n + 1
