@@ -1,5 +1,6 @@
 import customtkinter as ctk
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import ttk, filedialog, messagebox
 import io, os, tempfile, contextlib
 from logLexSinta import SinLex, Sinta, Semantico, Intermedio, Optimizacion
@@ -848,9 +849,13 @@ class CompiladorInterfaz(ctk.CTk):
             tabla.column(columna, width=ancho, anchor="w", stretch=True)
  
         barraVertical = ctk.CTkScrollbar(marcoTabla, command=tabla.yview)
-        tabla.configure(yscrollcommand=barraVertical.set)
+        barraHorizontal = ctk.CTkScrollbar(marcoTabla, orientation="horizontal",
+                                           command=tabla.xview)
+        tabla.configure(yscrollcommand=barraVertical.set,
+                        xscrollcommand=barraHorizontal.set)
         tabla.grid(row=0, column=0, sticky="nsew")
         barraVertical.grid(row=0, column=1, sticky="ns")
+        barraHorizontal.grid(row=1, column=0, sticky="ew")
         return tabla
  
     def llenaTablaIntermedia(self, tabla, listas):
@@ -864,6 +869,15 @@ class CompiladorInterfaz(ctk.CTk):
                 valores.append(lista[indice])
             etiqueta = "par" if indice % 2 == 0 else "impar"
             tabla.insert("", "end", tags=(etiqueta,), values=tuple(valores))
+        # cada columna del ancho de su texto mas largo, si no se corta la cadena de la polaca
+        fuente = tkfont.Font(font=FUENTE_TABLA)
+        fuenteEnc = tkfont.Font(font=FUENTE_TABLA_ENC)
+        for numCol, columna in enumerate(tabla["columns"]):
+            ancho = fuenteEnc.measure(columna) + 20
+            for valor in listas[numCol]:
+                ancho = max(ancho, fuente.measure(str(valor)) + 20)
+            tabla.column(columna, width=ancho, minwidth=ancho)
+        tabla.xview_moveto(0)
  
     def poblarIntermedio(self):
         inter = self.intermedioActual
